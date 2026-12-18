@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest an operator, synthesis target or verification improvement.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What do you want to build?
+      description: Give a minimal example or a specific target family.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: How should we check it?
+      description: Describe the expected behavior, corner cases or resource limits.

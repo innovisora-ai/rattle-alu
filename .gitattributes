@@ -1,0 +1,4 @@
+* text=auto eol=lf
+generated/alu.mir.json linguist-generated=true
+generated/*.ir linguist-generated=true
+generated/alu.v linguist-generated=true

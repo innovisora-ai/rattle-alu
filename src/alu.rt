@@ -1,0 +1,18 @@
+// Unsigned 8-bit ALU. Arithmetic wraps, shifts use the low three bits of b.
+// Opcodes outside 0..7 return zero.
+
+#[total]
+pub fn alu(a: u8, b: u8, op: u8) -> u8 {
+    match op {
+        // Widen first so even the intermediate values stay in range.
+        0 => (((a as u16) + (b as u16)) & 255) as u8,
+        1 => ((256u16 + (a as u16) - (b as u16)) & 255) as u8,
+        2 => a & b,
+        3 => a | b,
+        4 => a ^ b,
+        5 => !a,
+        6 => a << (b & 7),
+        7 => a >> (b & 7),
+        _ => 0,
+    }
+}

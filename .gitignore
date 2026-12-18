@@ -1,0 +1,16 @@
+# Dependencies, build products, private configuration
+/.tools
+/.venv
+/build/
+/obj_dir/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.vcd
+*.fst
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.p12

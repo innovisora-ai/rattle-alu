@@ -1,0 +1,27 @@
+name: Rebuild from Rattle
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    name: Rattle to Verilog
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends verilator
+      - name: Build AnTT and install pinned Google XLS
+        run: ./prepare.sh
+      - run: ./run.sh
+      - name: Compare regenerated artifacts
+        run: |
+          for file in alu.mir.json alu.ir alu.opt.ir alu.v results.txt; do
+            cmp "generated/$file" "build/rtl/$file"
+          done
+      - run: ./tests/mutation.sh

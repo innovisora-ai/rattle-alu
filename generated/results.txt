@@ -1,0 +1,10 @@
+PASS 0 ADD       65536 vectors
+PASS 1 SUB       65536 vectors
+PASS 2 AND       65536 vectors
+PASS 3 OR        65536 vectors
+PASS 4 XOR       65536 vectors
+PASS 5 NOT       65536 vectors
+PASS 6 SHL       65536 vectors
+PASS 7 SHR       65536 vectors
+PASS 8..255   16252928 reserved vectors (zero output)
+PASS 16777216 / 16777216 input combinations, 0 mismatches

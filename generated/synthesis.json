@@ -1,0 +1,47 @@
+{
+  "rtl_sha256": "e34a9d6e53df4c5d151fadc7fa61c5ce51fbea452a5b95c8dca655f8b0c6199b",
+  "targets": {
+    "xc7": {
+      "command": "synth_xilinx -family xc7 -top alu -noiopad -noclkbuf",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 92,
+      "cells": {
+        "CARRY4": 4,
+        "LUT2": 24,
+        "LUT3": 11,
+        "LUT4": 16,
+        "LUT5": 28,
+        "LUT6": 13
+      },
+      "rtl_equivalence": "pass"
+    },
+    "ice40": {
+      "command": "synth_ice40 -device hx -top alu",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 132,
+      "cells": {
+        "SB_CARRY": 27,
+        "SB_LUT4": 132
+      },
+      "rtl_equivalence": "pass"
+    },
+    "lut4": {
+      "command": "synth -top alu -lut 4",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 150,
+      "cells": {
+        "$lut": 150
+      },
+      "rtl_equivalence": "pass"
+    },
+    "lut6": {
+      "command": "synth -top alu -lut 6",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 78,
+      "cells": {
+        "$lut": 78
+      },
+      "rtl_equivalence": "pass"
+    }
+  }
+}

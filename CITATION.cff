@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use it in research."
+title: "Rattle ALU"
+type: software
+authors:
+  - name: Innovisora AI contributors
+repository-code: "https://github.com/innovisora-ai/rattle-alu"
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - high-level-synthesis
+  - verilog
+  - fpga
+  - hardware-verification

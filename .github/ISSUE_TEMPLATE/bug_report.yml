@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a wrong result, build failure or unexpected synthesis result.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Use small synthetic examples. Remove secrets, private designs and identifying paths.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Revision and tool versions
+      description: Include the OS, CPU architecture, target and relevant tool versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide the commands and smallest input that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: For a mismatch, include the opcode, both operands and both outputs.
+    validations:
+      required: true

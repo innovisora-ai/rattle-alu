@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and design ideas
+    url: https://github.com/innovisora-ai/rattle-alu/discussions
+    about: Discuss supported operations, mapping results and new targets.
+  - name: Report a security concern privately
+    url: https://github.com/innovisora-ai/rattle-alu/security/advisories/new
+    about: Keep sensitive details out of public issues.

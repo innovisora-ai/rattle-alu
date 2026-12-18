@@ -1,0 +1,15 @@
+Rattle ALU
+Copyright 2026 Innovisora AI contributors
+
+Licensed under the Apache License, Version 2.0.
+
+Rattle
+Copyright 2026 Anthropic PBC
+This product includes software developed at Anthropic PBC.
+
+The AnTT exporter adapts reference-frontend usage and decimal formatting
+from the Rattle repository. It was modified to export scalar MIR for XLS.
+See THIRD_PARTY.md for source paths, tool licenses and upstream notices.
+
+This is an independent project. Rattle, XLS and the FPGA vendor names are
+used to identify their respective tools and targets. No endorsement is implied.

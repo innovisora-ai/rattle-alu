@@ -1,0 +1,114 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Includes adaptations of Rattle reference examples and decimal conversion.
+-- Copyright 2026 Anthropic PBC
+-- Modified by Innovisora AI contributors for scalar MIR export.
+-- Evaluate the upstream Rattle reference frontend, then project the MIR into
+-- a small S-expression format. No opcode table or ALU implementation lives here.
+use RattleLanguage.Syntax as M
+from RattleReference.Prelude use
+    List, Result, Text, [], accepted, pure, refused, text, ◌>>=◌, ◌∷◌
+from RattleReference.Prelude.Failures use Failure
+from RattleReference.Program.Crates use compile_crate
+from RattleReference.Program.Linking use no_crates
+from RattleReference.Encoding.BuiltIn use Definition, of_code
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌/◌
+from Prim.Native.String use String, slice, ◌++◌
+from native.Bool use ltb
+from std.Bool use true, false
+
+abbrev source : Text
+source = @ALU@
+
+-- No library dependencies. The empty core supplies the required crate slot.
+abbrev compile_alu : Result (List Definition)
+compile_alu = do
+  let empty = no_crates (record { max_type_depth = 128 }) (record { search_depth = 64; max_macro_depth = 128 })
+  core ← compile_crate empty (record { name = text "core"; dependencies = []; files = [ ([], []) ] })
+  chip ← compile_crate core (record { name = text "chip"; dependencies = []; files = [ ([], source) ] })
+  pure chip.definitions
+
+abbrev decimal : ℕ → ℕ → String
+decimal zero _ = "overflow"
+decimal (suc fuel) n =
+    let digit = slice "0123456789" (n % 10) (n % 10 + 1) in
+    elim (ltb n 10) [ true ↦ digit | false ↦ decimal fuel (n / 10) ++ digit ]
+
+abbrev num : ℕ → String
+num = decimal 40
+
+abbrev ty : M.Ty → String
+ty (M.int M.u8) = "u8"
+ty (M.int M.u16) = "u16"
+ty (M.int M.u32) = "u32"
+ty M.bool = "bool"
+ty M.non_null = "non_null"
+ty M.raw_pointer = "raw_pointer"
+ty M.usize = "usize"
+ty M.unit = "unit"
+ty _ = "unsupported_type"
+
+abbrev types : List M.Ty → String
+types [] = ""
+types (t ∷ rest) = " " ++ ty t ++ types rest
+
+abbrev operand : M.Operand → String
+operand (M.copy x) = "(copy " ++ num x ++ ")"
+operand (M.constant t n) = "(const " ++ ty t ++ " " ++ num n ++ ")"
+
+abbrev op : M.BinaryOp → String
+op (M.add M.strict) = "add"
+op (M.sub M.strict) = "sub"
+op (M.shl M.strict) = "shl"
+op (M.shr M.strict) = "shr"
+op M.bit_and = "and"
+op M.bit_or = "or"
+op M.bit_xor = "xor"
+op M.eq = "eq"
+op M.ne = "ne"
+op M.lt = "ult"
+op M.le = "ule"
+op M.gt = "ugt"
+op M.ge = "uge"
+op _ = "unsupported_op"
+
+abbrev rhs : M.Rvalue → String
+rhs (M.operand x) = operand x
+rhs (M.load (M.deref (M.copy p) t)) = "(load " ++ num p ++ " " ++ ty t ++ ")"
+rhs (M.unary M.not t x) = "(not " ++ ty t ++ " " ++ operand x ++ ")"
+rhs (M.binary kind t x y) =
+    "(" ++ op kind ++ " " ++ ty t ++ " " ++ operand x ++ " " ++ operand y ++ ")"
+rhs (M.cast t u x) = "(cast " ++ ty t ++ " " ++ ty u ++ " " ++ operand x ++ ")"
+rhs _ = "(unsupported_rhs)"
+
+abbrev mutual
+  body : M.Body → String
+  body M.skip = ""
+  body (M.seq first rest) = " " ++ stmt first ++ body rest
+
+  stmt : M.Statement → String
+  stmt (M.assign x v) = "(set " ++ num x ++ " " ++ rhs v ++ ")"
+  stmt (M.with_storage p t b) = "(storage " ++ num p ++ " " ++ ty t ++ body b ++ ")"
+  stmt (M.store (M.deref (M.copy p) t) x) =
+      "(store " ++ num p ++ " " ++ ty t ++ " " ++ operand x ++ ")"
+  stmt (M.block b) = "(block" ++ body b ++ ")"
+  stmt (M.cond c yes_body no_body) =
+      "(if " ++ operand c ++ " (then" ++ body yes_body ++ ") (else" ++ body no_body ++ "))"
+  stmt (M.exit depth) = "(exit " ++ num depth ++ ")"
+  stmt (M.return x) = "(return " ++ operand x ++ ")"
+  stmt M.unreachable = "(unreachable)"
+  stmt _ = "(unsupported_statement)"
+
+abbrev render : M.Function → String
+render f =
+    "(fn (args" ++ types f.parameters ++ ") " ++ ty f.result
+    ++ " (locals" ++ types f.variables ++ ") (body" ++ body f.body ++ "))"
+
+abbrev pub value : String
+value = elim (compile_alu tt) [
+  | accepted ([ of_code _ f ], _) ↦ render f
+  | accepted _ ↦ "expected exactly one function"
+  | refused (Failure.invalid reason) ↦ "invalid: " ++ reason
+  | refused (Failure.undecided reason) ↦ "undecided: " ++ reason
+  | refused (Failure.internal_error reason) ↦ "internal error: " ++ reason
+  | refused Failure.no_fuel ↦ "reference frontend ran out of fuel"
+]
