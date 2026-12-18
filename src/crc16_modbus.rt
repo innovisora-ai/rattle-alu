@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// CRC-16/MODBUS, reflected. Start every frame with seed = 0xffff.
+#[total]
+pub fn crc16_modbus(seed: u16, data: u8) -> u16 {
+    let mut crc = seed ^ (data as u16);
+    let mut step = 0u8;
+    while step < 8 {
+        crc = (crc >> 1u8) ^ ((crc & 1) * 0xa001u16);
+        step += 1;
+    }
+    crc
+}

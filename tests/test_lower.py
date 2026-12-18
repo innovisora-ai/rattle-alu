@@ -50,7 +50,40 @@ class LowerTests(unittest.TestCase):
 
     def test_unsupported_statement(self):
         with self.assertRaisesRegex(ValueError, "unsupported"):
-            lower("(loop) (return (copy 0))")
+            lower("(unknown) (return (copy 0))")
+
+    def test_loop_limit(self):
+        for body in ("", "(exit 0)"):
+            with self.assertRaisesRegex(ValueError, "64 visits"):
+                lower(f"(loop {body}) (return (copy 0))")
+
+    def test_constant_loop(self):
+        for backedge in ("", "(exit 0)"):
+            ir = lower(f"""(set 3 (const u8 0))
+                (block (loop (if (uge u8 (copy 3) (const u8 8)) (then (exit 1)) (else))
+                             (set 3 (add u8 (copy 3) (const u8 1))) {backedge}))
+                (return (copy 3))""", "u8")
+            self.assertEqual(ir.count(" = add("), 8)
+            self.assertNotIn("sel(", ir)
+
+    def test_loop_storage_lifetime(self):
+        with self.assertRaisesRegex(ValueError, "uninitialized"):
+            lower("""(set 3 (const u8 0))
+                (loop (storage 4 u8
+                    (if (eq u8 (copy 3) (const u8 0))
+                        (then (store 4 u8 (copy 1)) (set 3 (const u8 1)))
+                        (else (set 5 (load 4 u8)) (return (copy 5))))))""",
+                  "u8 non_null u8")
+
+    def test_mul_bounds(self):
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            lower("(return (mul u8 (copy 0) (const u8 2)))")
+        ir = lower("(return (mul u8 (and u8 (copy 0) (const u8 1)) (const u8 200)))")
+        self.assertIn("umul(", ir)
+
+    def test_wrong_signature(self):
+        with self.assertRaisesRegex(ValueError, "expects"):
+            Lower().compile(parse("(fn (args u8 u8 u8) u8 (locals) (body))"), "crc16_modbus")
 
     def test_scoped_storage(self):
         ir = lower("""(storage 3 u8 (store 3 u8 (copy 1)) (set 4 (load 3 u8)))

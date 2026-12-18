@@ -9,12 +9,16 @@ Start with a small reproducible change. For a new operator, describe the width, 
 ```sh
 python3 -B -m unittest discover -s tests -v
 ./run.sh --rtl-only
+./run.sh modbus --rtl-only
 python3 synth/measure.py --check
+python3 synth/measure.py --design crc16_modbus --check
+python3 synth/measure.py --design modbus_rtu_rx --check
 ./run.sh
+./run.sh modbus
 ./tests/mutation.sh
 ```
 
-When changing the design, update the independent C++ model and the test expectations first. Review the fresh outputs in `build/rtl/`. Copy only the reviewed IR, MIR, RTL and results into `generated/`. Rerun synthesis and review `build/synth/synthesis.json` before updating the snapshot. Explain changes to resource counts. Keep logs, executables, caches and tool downloads out of Git.
+When changing the design, update the independent C++ model and the test expectations first. Review the fresh outputs in `build/rtl/` or `build/modbus/`. Copy only the reviewed IR, MIR, RTL and results into `generated/`. Rerun synthesis and review the corresponding `synthesis.json` in the build directory before updating the snapshot. Explain changes to resource counts. Keep logs, executables, caches and tool downloads out of Git.
 
 For a YoWASP update, change `synth/requirements.in` and regenerate the hash lock with `uv pip compile --python-version 3.12 --generate-hashes --universal --no-header --no-annotate synth/requirements.in -o synth/requirements.txt`. Verify the report before accepting a new baseline.
 

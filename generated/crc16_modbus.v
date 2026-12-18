@@ -1,0 +1,65 @@
+module crc16_modbus(
+  input wire [15:0] seed,
+  input wire [7:0] data,
+  output wire [15:0] result
+);
+  wire [7:0] v1;
+  wire v6;
+  wire v8;
+  wire v11__7;
+  wire v11;
+  wire v16__6;
+  wire v16;
+  wire v16__12;
+  wire v21;
+  wire v16__14;
+  wire v26;
+  wire v16__16;
+  wire v31;
+  wire v16__18;
+  wire v36;
+  wire v41;
+  wire v6__5;
+  wire v6__4;
+  wire v16__20;
+  wire v46__3;
+  wire v41__3;
+  wire v36__3;
+  wire v31__3;
+  wire v26__3;
+  wire v21__3;
+  wire v16__3;
+  wire v11__4;
+  wire v46__1;
+  wire [15:0] v46;
+  assign v1 = seed[7:0] ^ data;
+  assign v6 = v1[1];
+  assign v8 = v1[0];
+  assign v11__7 = v1[2];
+  assign v11 = v6 ^ v8;
+  assign v16__6 = v1[3];
+  assign v16 = v11__7 ^ v11;
+  assign v16__12 = v1[4];
+  assign v21 = v16__6 ^ v16;
+  assign v16__14 = v1[5];
+  assign v26 = v16__12 ^ v21;
+  assign v16__16 = v1[6];
+  assign v31 = v16__14 ^ v26;
+  assign v16__18 = v1[7];
+  assign v36 = v16__16 ^ v31;
+  assign v41 = v16__18 ^ v36;
+  assign v6__5 = seed[15];
+  assign v6__4 = seed[14];
+  assign v16__20 = seed[8];
+  assign v46__3 = v31 ^ v41;
+  assign v41__3 = v26 ^ v36;
+  assign v36__3 = v21 ^ v31;
+  assign v31__3 = v16 ^ v26;
+  assign v26__3 = v11 ^ v21;
+  assign v21__3 = v8 ^ v16;
+  assign v16__3 = v6__5 ^ v11;
+  assign v11__4 = v6__4 ^ v8;
+  assign v46__1 = v16__20 ^ v41;
+  assign v46 = {v41, v36, v46__3, v41__3, v36__3, v31__3, v26__3, v21__3, v16__3, v11__4, seed[13:9], v46__1};
+  assign result = v46;
+endmodule

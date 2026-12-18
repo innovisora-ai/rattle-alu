@@ -1,0 +1,45 @@
+{
+  "rtl_sha256": "3df022e8eed7c49ee8c8818f143d1e99a8935bc94f251bec172872b210deaae8",
+  "targets": {
+    "xc7": {
+      "command": "synth_xilinx -family xc7 -top crc16_modbus -noiopad -noclkbuf",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 19,
+      "cells": {
+        "LUT2": 11,
+        "LUT3": 2,
+        "LUT4": 2,
+        "LUT5": 3,
+        "LUT6": 1
+      },
+      "rtl_equivalence": "pass"
+    },
+    "ice40": {
+      "command": "synth_ice40 -device hx -top crc16_modbus",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 19,
+      "cells": {
+        "SB_LUT4": 19
+      },
+      "rtl_equivalence": "pass"
+    },
+    "lut4": {
+      "command": "synth -top crc16_modbus -lut 4",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 19,
+      "cells": {
+        "$lut": 19
+      },
+      "rtl_equivalence": "pass"
+    },
+    "lut6": {
+      "command": "synth -top crc16_modbus -lut 6",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 16,
+      "cells": {
+        "$lut": 16
+      },
+      "rtl_equivalence": "pass"
+    }
+  }
+}

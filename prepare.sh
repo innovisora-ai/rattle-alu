@@ -6,17 +6,9 @@ root=$(cd "$(dirname "$0")" && pwd)
 work=${ALU_WORK:-"$root/.tools"}
 mkdir -p "$work/bin"
 cd "$work"
-rev=3237c1496bb7566637d2bacf51c67d8c984d4e56
-if [[ ! -d upstream/.git ]]; then
-    git init -q upstream
-    git -C upstream remote add origin https://github.com/anthropics/rattle.git
-    git -C upstream sparse-checkout set --no-cone '/antt/' '!/antt/mathlib/' '/rattle/'
-    git -C upstream fetch --depth=1 --filter=blob:none origin "$rev"
-    git -C upstream checkout --detach FETCH_HEAD
-fi
-if [[ $(git -C upstream rev-parse HEAD) != "$rev" ]] || ! git -C upstream diff --quiet HEAD --; then
-    echo "Please select an empty ALU_WORK or a Rattle checkout at $rev." >&2
-    exit 1
+if [[ $# -gt 1 || ($# -eq 1 && $1 != --xls-only) ]]; then
+    echo "Usage: ./prepare.sh [--xls-only]" >&2
+    exit 2
 fi
 
 fetch() {
@@ -50,6 +42,24 @@ case "$(uname -s)-$(uname -m)" in
         ;;
     *) echo "Install the three XLS tools and set XLS_BIN to their directory." >&2 ;;
 esac
+if [[ ${1:-} == --xls-only ]]; then
+    echo "Ready. Run ./run.sh --from-ir or ./run.sh modbus --from-ir."
+    exit 0
+fi
+
+rev=3237c1496bb7566637d2bacf51c67d8c984d4e56
+if [[ ! -d upstream/.git ]]; then
+    git init -q upstream
+    git -C upstream remote add origin https://github.com/anthropics/rattle.git
+    git -C upstream sparse-checkout set --no-cone '/antt/' '!/antt/mathlib/' '/rattle/'
+    git -C upstream fetch --depth=1 --filter=blob:none origin "$rev"
+    git -C upstream checkout --detach FETCH_HEAD
+fi
+if [[ $(git -C upstream rev-parse HEAD) != "$rev" ]] || ! git -C upstream diff --quiet HEAD --; then
+    echo "Please select an empty ALU_WORK or a Rattle checkout at $rev." >&2
+    exit 1
+fi
+
 (
     cd upstream/antt
     # With rustup, the upstream rust-toolchain.toml selects the matching nightly.

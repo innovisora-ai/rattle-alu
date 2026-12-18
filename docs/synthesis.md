@@ -1,6 +1,8 @@
-# Measuring the ALU
+# Measuring the ALU and Modbus designs
 
 The [saved report](../generated/synthesis.json) records the SHA-256 of the exact RTL input, Yosys revision, mapping commands, cell histograms and proof status. The input has 24 unconstrained binary inputs and eight output bits. Every reserved opcode still has to produce zero.
+
+The [CRC update](../generated/crc16_modbus.synthesis.json) uses the same four mapping passes with `-top crc16_modbus`. The [streaming checker](../generated/modbus_rtu_rx.synthesis.json) uses the two device families with `-top modbus_rtu_rx`. Its hash covers the generated CRC module, one additional newline and the handwritten wrapper, in that order. The design totals include the child module. Xilinx reports 42 LUTs in the wrapper and 19 in the child. iCE40 synthesis flattens the hierarchy and reports 74 LUTs total.
 
 ## Reproduce a mapping
 
@@ -20,6 +22,8 @@ yosys -p 'read_verilog generated/alu.v; synth_xilinx -family xc7 -top alu -noiop
 ```
 
 Count only the LUT rows. The 96 total cells also include four carry-chain primitives. An estimated logic-cell count, a slice count and a LUT primitive count measure different things. A generic LUT mapping has a different cost model and available primitives, so it cannot predict a specific device's utilization.
+
+For the [Modbus designs](modbus.md), pass `--design crc16_modbus` or `--design modbus_rtu_rx` to the script. Output directories are `build/synth-crc16_modbus/` and `build/synth-modbus_rtu_rx/`. The streaming design includes registers. It runs Yosys `check -assert` and records `rtl_equivalence: not_run`. The combinational comparison below applies to the ALU and the CRC update.
 
 ## What is checked
 
