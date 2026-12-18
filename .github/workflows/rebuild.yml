@@ -19,9 +19,14 @@ jobs:
       - name: Build AnTT and install pinned Google XLS
         run: ./prepare.sh
       - run: ./run.sh
+      - run: ./run.sh modbus
       - name: Compare regenerated artifacts
         run: |
           for file in alu.mir.json alu.ir alu.opt.ir alu.v results.txt; do
             cmp "generated/$file" "build/rtl/$file"
           done
+          for suffix in mir.json ir opt.ir v; do
+            cmp "generated/crc16_modbus.$suffix" "build/modbus/crc16_modbus.$suffix"
+          done
+          cmp generated/modbus-results.txt build/modbus/results.txt
       - run: ./tests/mutation.sh

@@ -17,11 +17,11 @@ from native.Bool use ltb
 from std.Bool use true, false
 
 abbrev source : Text
-source = @ALU@
+source = @SOURCE@
 
 -- No library dependencies. The empty core supplies the required crate slot.
-abbrev compile_alu : Result (List Definition)
-compile_alu = do
+abbrev compile_chip : Result (List Definition)
+compile_chip = do
   let empty = no_crates (record { max_type_depth = 128 }) (record { search_depth = 64; max_macro_depth = 128 })
   core ← compile_crate empty (record { name = text "core"; dependencies = []; files = [ ([], []) ] })
   chip ← compile_crate core (record { name = text "chip"; dependencies = []; files = [ ([], source) ] })
@@ -56,6 +56,7 @@ operand (M.copy x) = "(copy " ++ num x ++ ")"
 operand (M.constant t n) = "(const " ++ ty t ++ " " ++ num n ++ ")"
 
 abbrev op : M.BinaryOp → String
+op (M.mul M.strict) = "mul"
 op (M.add M.strict) = "add"
 op (M.sub M.strict) = "sub"
 op (M.shl M.strict) = "shl"
@@ -90,6 +91,7 @@ abbrev mutual
   stmt (M.with_storage p t b) = "(storage " ++ num p ++ " " ++ ty t ++ body b ++ ")"
   stmt (M.store (M.deref (M.copy p) t) x) =
       "(store " ++ num p ++ " " ++ ty t ++ " " ++ operand x ++ ")"
+  stmt (M.loop b) = "(loop" ++ body b ++ ")"
   stmt (M.block b) = "(block" ++ body b ++ ")"
   stmt (M.cond c yes_body no_body) =
       "(if " ++ operand c ++ " (then" ++ body yes_body ++ ") (else" ++ body no_body ++ "))"
@@ -104,7 +106,7 @@ render f =
     ++ " (locals" ++ types f.variables ++ ") (body" ++ body f.body ++ "))"
 
 abbrev pub value : String
-value = elim (compile_alu tt) [
+value = elim (compile_chip tt) [
   | accepted ([ of_code _ f ], _) ↦ render f
   | accepted _ ↦ "expected exactly one function"
   | refused (Failure.invalid reason) ↦ "invalid: " ++ reason

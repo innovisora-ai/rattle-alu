@@ -15,3 +15,7 @@ Report sensitive findings through [private vulnerability reporting](https://gith
 This is a research prototype. The reference frontend does not check contracts or borrows. Equivalence checks cover specific transformations and binary logic models. They do not establish physical timing, board compatibility or a proof from Rattle source to silicon.
 
 No programming command, board constraints or bitstream is supplied. Validate the device, I/O standards, pin assignments, electrical limits and timing in the board-specific flow before connecting this design to hardware.
+
+## Modbus captures
+
+Use synthetic frames in public reports. Treat real captures and decoded readings as private. The offline checker uses local input only. For sensitive data, prefer redirected stdin to a command-line argument that shell history might retain. CRC detects accidental transmission errors and provides no authentication. Validate frame boundaries, message semantics and device context separately. Do not use the example as a safety interlock.

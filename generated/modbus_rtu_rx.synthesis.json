@@ -1,0 +1,37 @@
+{
+  "rtl_sha256": "101720564636e2ccc51250a7ed5ab48c98bc117c94fcad41f3ea14c42e7f857f",
+  "targets": {
+    "xc7": {
+      "command": "synth_xilinx -family xc7 -top modbus_rtu_rx -noiopad -noclkbuf",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 61,
+      "cells": {
+        "CARRY4": 3,
+        "FDRE": 35,
+        "FDSE": 16,
+        "INV": 1,
+        "LUT2": 39,
+        "LUT3": 6,
+        "LUT4": 8,
+        "LUT5": 6,
+        "LUT6": 2,
+        "crc16_modbus": 1
+      },
+      "rtl_equivalence": "not_run"
+    },
+    "ice40": {
+      "command": "synth_ice40 -device hx -top modbus_rtu_rx",
+      "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+      "lut_count": 74,
+      "cells": {
+        "$scopeinfo": 1,
+        "SB_CARRY": 13,
+        "SB_DFFESR": 34,
+        "SB_DFFESS": 16,
+        "SB_DFFSR": 1,
+        "SB_LUT4": 74
+      },
+      "rtl_equivalence": "not_run"
+    }
+  }
+}

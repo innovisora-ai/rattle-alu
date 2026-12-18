@@ -25,8 +25,18 @@ jobs:
       - run: python3 -B -m unittest discover -s tests -v
       - name: Install Verilator
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends verilator
-      - run: ./run.sh --rtl-only
-      - run: cmp generated/results.txt build/rtl/results.txt
+      - name: Install checksum-pinned Google XLS
+        run: ./prepare.sh --xls-only
+      - name: Regenerate and simulate the ALU and Modbus designs
+        run: |
+          ./run.sh --from-ir
+          ./run.sh modbus --from-ir
+          for suffix in opt.ir v; do
+            cmp "generated/alu.$suffix" "build/rtl/alu.$suffix"
+            cmp "generated/crc16_modbus.$suffix" "build/modbus/crc16_modbus.$suffix"
+          done
+          cmp generated/results.txt build/rtl/results.txt
+          cmp generated/modbus-results.txt build/modbus/results.txt
 
   synthesis:
     name: Synthesis and SAT
@@ -41,3 +51,5 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --only-binary=":all:" --require-hashes -r synth/requirements.txt
       - run: python synth/measure.py --check
+      - run: python synth/measure.py --design crc16_modbus --check
+      - run: python synth/measure.py --design modbus_rtu_rx --check
